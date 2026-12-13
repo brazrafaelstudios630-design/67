@@ -1,0 +1,8 @@
+{
+  "name": "Marés & Frutas: RPG Pirata 3D",
+  "description": "Jogo 3D multiplayer de ação e RPG pirata estilo Blox Fruits com ilhas, missões, frutas, barcos e controles móveis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
