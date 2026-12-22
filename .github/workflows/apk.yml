@@ -1,0 +1,37 @@
+name: Gerar APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair o jogo
+        run: unzip -q "$(ls *.zip | head -n1)" -d jogo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build do jogo
+        working-directory: jogo
+        run: |
+          npm install --legacy-peer-deps
+          VITE_NET_MODE=local npm run build
+      - name: Criar projeto Android
+        working-directory: jogo
+        run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
+          npx cap init "Pirate Legends" com.piratelegends.game --web-dir=dist
+          npx cap add android
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+      - name: Compilar APK
+        working-directory: jogo/android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PirateLegends-APK
+          path: jogo/android/app/build/outputs/apk/debug/app-debug.apk
